@@ -5,15 +5,32 @@ from selenium.webdriver.support import expected_conditions as EC
 from datetime import datetime, timedelta
 from bs4 import BeautifulSoup
 import re
+import time
 
-driver = webdriver.Chrome()
+from selenium.webdriver.chrome.options import Options
+
+chrome_options = Options()
+chrome_options.add_argument("--no-sandbox")
+chrome_options.add_argument("--disable-dev-shm-usage")
+
+driver = webdriver.Chrome(options=chrome_options)
+driver.maximize_window()
 driver.get("https://www.ingresso.com/")
 
 wait = WebDriverWait(driver, 10)
 
-button_location_xpath = '//*[@id="header"]/div/div/div[1]/button'
-button_location = wait.until(EC.element_to_be_clickable((By.XPATH, button_location_xpath)))
-button_location.click()
+try:
+    wait.until(EC.element_to_be_clickable((By.XPATH, '//*[@id="rcc-confirm-button"]'))).click()
+except:
+    pass
+
+try:
+    button_other_location = wait.until(EC.element_to_be_clickable((By.XPATH, '//*[@id="radix-_r_b_"]/div/div[2]/button[2]')))
+    button_other_location.click()
+except:
+    button_location_xpath = '//*[@id="header"]/div/div/div[1]/button'
+    button_location = wait.until(EC.element_to_be_clickable((By.XPATH, button_location_xpath)))
+    button_location.click()
 
 state_select_xpath = '//*[@id="radix-_r_b_"]/div/div[1]/form/div/div[1]/select'
 city_select_xpath = '//*[@id="radix-_r_b_"]/div/div[1]/form/div/div[2]/select'
@@ -32,13 +49,15 @@ button_confirm = wait.until(EC.element_to_be_clickable((By.XPATH, button_confirm
 button_confirm.click()
 
 wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, ".splide__slide")))
+time.sleep(5)
 
 slides = driver.find_elements(By.CSS_SELECTOR, ".splide__slide.is-visible")
 
 if len(slides) >= 3:
-    third_movie = slides[2]
+    third_movie = slides[3]
     movie_link = third_movie.find_element(By.TAG_NAME, "a")
     movie_link.click()
+    time.sleep(5)
 else:
     print(f"Error: Only {len(slides)} movies found. Cannot select the 3rd movie.")
     driver.quit()
@@ -53,6 +72,7 @@ date_slides = driver.find_elements(By.CSS_SELECTOR, ".splide__slide.is-visible")
 
 date_found = False
 for slide in date_slides:
+    time.sleep(1)
     try:
         spans = slide.find_elements(By.TAG_NAME, "span")
         if len(spans) >= 2:

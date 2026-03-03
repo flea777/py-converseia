@@ -1,3 +1,4 @@
+# Esse arquivo nao roda, foram apenas exemplos de codigo
 # Para a primeira pergunta, depende do que está acontecendo com o dropdown, e vejo 3 opções de solução:
 
 # 1. Clicar via javascript
